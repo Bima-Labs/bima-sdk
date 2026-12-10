@@ -1,6 +1,6 @@
 {
   "name": "@bima/vaults-sdk-react",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "React hooks (TanStack Query + wagmi) for @bima/vaults-sdk.",
   "license": "MIT",
   "type": "module",
