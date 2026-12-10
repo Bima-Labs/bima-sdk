@@ -18,7 +18,7 @@ import {
   type TxPlan,
   type VaultFilter,
   type VaultSummary,
-} from "@bima/vaults-sdk";
+} from "@bima-labs/vaults-sdk";
 import type { Address } from "viem";
 
 const environment = (process.env.BIMA_ENV ?? "testnet") as Environment;

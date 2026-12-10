@@ -2,7 +2,7 @@
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": ["src/index.ts", "src/viem/index.ts"],
   "out": "../../docs/api",
-  "name": "@bima/vaults-sdk",
+  "name": "@bima-labs/vaults-sdk",
   "readme": "none",
   "excludePrivate": true,
   "excludeInternal": true,

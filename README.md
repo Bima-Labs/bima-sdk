@@ -4,14 +4,14 @@ SDKs for wallet providers to integrate **Bima Credit vaults**: fixed-term, 0%-in
 collateral loans on Accountable (deposit BTC-like collateral, claim a USDC loan at 50% LTV,
 repay and redeem the collateral after the term).
 
-| Package                                          | What                                                                                                                                                      |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@bima/vaults-sdk`](packages/sdk)               | Headless core: discovery (Accountable) + on-chain verification, live status and filters, positions, unsigned transaction plans, simulation and validation |
-| [`@bima/vaults-sdk/viem`](packages/sdk/src/viem) | Optional executor for viem wallet clients (sequential or EIP-5792 batches)                                                                                |
-| [`@bima/vaults-sdk-react`](packages/react)       | Optional React hooks (TanStack Query + wagmi)                                                                                                             |
+| Package                                               | What                                                                                                                                                      |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@bima-labs/vaults-sdk`](packages/sdk)               | Headless core: discovery (Accountable) + on-chain verification, live status and filters, positions, unsigned transaction plans, simulation and validation |
+| [`@bima-labs/vaults-sdk/viem`](packages/sdk/src/viem) | Optional executor for viem wallet clients (sequential or EIP-5792 batches)                                                                                |
+| [`@bima-labs/vaults-sdk-react`](packages/react)       | Optional React hooks (TanStack Query + wagmi)                                                                                                             |
 
 ```ts
-import { createBimaVaults } from "@bima/vaults-sdk";
+import { createBimaVaults } from "@bima-labs/vaults-sdk";
 
 const bima = createBimaVaults({
   environment: "mainnet",

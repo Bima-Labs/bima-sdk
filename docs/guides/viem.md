@@ -1,7 +1,7 @@
-# viem executor (`@bima/vaults-sdk/viem`)
+# viem executor (`@bima-labs/vaults-sdk/viem`)
 
 ```ts
-import { executePlan } from "@bima/vaults-sdk/viem";
+import { executePlan } from "@bima-labs/vaults-sdk/viem";
 
 const plan = await bima.tx.claim({ vaultId, account });
 const { hashes, result, mode } = await executePlan({

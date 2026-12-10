@@ -1,4 +1,4 @@
-# @bima/vaults-sdk
+# @bima-labs/vaults-sdk
 
 Wallet-agnostic SDK for integrating **Bima Credit vaults** into a wallet: discover vaults, filter
 them by live on-chain status, read a user's position, and build **unsigned, ordered transaction
@@ -7,12 +7,12 @@ plans** (deposit, claim, repay, redeem) that any signer can sign.
 - Discovery comes from Accountable's public API; **every address used in a transaction is first
   bound to the vault's strategy on-chain**.
 - Status is computed **on-chain at a single block**, using block time (not the device clock).
-- **No keys, no signing, no broadcasting.** Only the optional `@bima/vaults-sdk/viem` subpath
+- **No keys, no signing, no broadcasting.** Only the optional `@bima-labs/vaults-sdk/viem` subpath
   accepts a wallet client, and it always goes through the wallet.
 - Exact approvals only, bigint amounts everywhere, typed errors, fail-closed.
 
 ```sh
-npm i @bima/vaults-sdk viem
+npm i @bima-labs/vaults-sdk viem
 ```
 
 `viem` ^2 is a peer dependency; `zod` is the only runtime dependency. Node ≥ 18, modern
@@ -21,7 +21,7 @@ browsers, and React Native (pass `accountable.fetch` if your runtime has no glob
 ## Quick start
 
 ```ts
-import { createBimaVaults, formatAmount } from "@bima/vaults-sdk";
+import { createBimaVaults, formatAmount } from "@bima-labs/vaults-sdk";
 
 // 1. Create a client. Only the chains you pass RPCs for are enabled.
 const bima = createBimaVaults({
@@ -52,7 +52,7 @@ With viem, let the executor do it (simulation per step, rebuild between dependen
 batching when the wallet supports it):
 
 ```ts
-import { executePlan } from "@bima/vaults-sdk/viem";
+import { executePlan } from "@bima-labs/vaults-sdk/viem";
 
 const { hashes, result } = await executePlan({ client: bima, walletClient, plan });
 console.log(result.sharesOut);

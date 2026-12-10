@@ -27,7 +27,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test:coverage
-      - run: pnpm --filter @bima/vaults-sdk-react test
+      - run: pnpm --filter @bima-labs/vaults-sdk-react test
       - run: pnpm build
       - run: pnpm check:packages
       - run: pnpm size

@@ -1,4 +1,4 @@
-import { createBimaVaults } from "@bima/vaults-sdk";
+import { createBimaVaults } from "@bima-labs/vaults-sdk";
 import { createConfig, http, injected } from "wagmi";
 import { monadTestnet } from "wagmi/chains";
 

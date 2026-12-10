@@ -4,7 +4,7 @@
     "noEmit": true,
     "declaration": false,
     "types": ["node"],
-    "paths": { "@bima/vaults-sdk": ["../../packages/sdk/src/index.ts"] }
+    "paths": { "@bima-labs/vaults-sdk": ["../../packages/sdk/src/index.ts"] }
   },
   "include": ["src"]
 }

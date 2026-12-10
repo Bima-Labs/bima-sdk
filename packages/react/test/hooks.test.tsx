@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { BimaError } from "@bima/vaults-sdk";
+import { BimaError } from "@bima-labs/vaults-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { A, E18, makeWorld } from "../../sdk/test/helpers/world.js";
 import {
@@ -16,7 +16,7 @@ import {
 } from "../src/index.js";
 
 const execMock = vi.fn();
-vi.mock("@bima/vaults-sdk/viem", () => ({ executePlan: (...a: unknown[]) => execMock(...a) }));
+vi.mock("@bima-labs/vaults-sdk/viem", () => ({ executePlan: (...a: unknown[]) => execMock(...a) }));
 const walletMock = vi.fn(() => ({ data: { account: { address: A.user } } as unknown }));
 vi.mock("wagmi", () => ({ useWalletClient: () => walletMock() }));
 

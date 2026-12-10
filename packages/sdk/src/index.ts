@@ -1,5 +1,5 @@
 /**
- * `@bima/vaults-sdk`: wallet-agnostic SDK for Bima Credit vaults.
+ * `@bima-labs/vaults-sdk`: wallet-agnostic SDK for Bima Credit vaults.
  *
  * Discovery comes from Accountable's public API; everything used in a transaction is
  * verified on-chain first. The SDK never handles keys, never signs and never broadcasts.

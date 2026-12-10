@@ -1,5 +1,5 @@
 /**
- * `@bima/vaults-sdk/viem`: optional executor for viem WalletClients.
+ * `@bima-labs/vaults-sdk/viem`: optional executor for viem WalletClients.
  *
  * This is the only entry point that accepts a wallet client. It never signs on its own: every
  * transaction goes through the wallet (which prompts the user), after the plan is validated and
@@ -21,7 +21,7 @@ import {
   type TxPlan,
   type TxStep,
   vaultAbi,
-} from "@bima/vaults-sdk";
+} from "@bima-labs/vaults-sdk";
 import {
   type Account,
   type Chain,

@@ -9,5 +9,5 @@ export default defineConfig({
   treeshake: true,
   splitting: false,
   target: "es2020",
-  external: ["viem", "zod", "@bima/vaults-sdk"],
+  external: ["viem", "zod", "@bima-labs/vaults-sdk"],
 });

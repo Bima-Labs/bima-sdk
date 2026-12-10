@@ -8,10 +8,10 @@
     "gzip": true
   },
   {
-    "name": "@bima/vaults-sdk/viem (excluding viem and core)",
+    "name": "@bima-labs/vaults-sdk/viem (excluding viem and core)",
     "path": "dist/viem/index.js",
     "import": "*",
-    "ignore": ["viem", "@bima/vaults-sdk"],
+    "ignore": ["viem", "@bima-labs/vaults-sdk"],
     "limit": "8 kB",
     "gzip": true
   }

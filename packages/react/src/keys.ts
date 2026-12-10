@@ -1,4 +1,4 @@
-import type { Environment, ListQuery, TxAction } from "@bima/vaults-sdk";
+import type { Environment, ListQuery, TxAction } from "@bima-labs/vaults-sdk";
 
 const lc = (a?: string) => (a ? a.toLowerCase() : undefined);
 const sorted = <T>(xs?: readonly T[]) => (xs ? [...xs].map(String).sort() : undefined);

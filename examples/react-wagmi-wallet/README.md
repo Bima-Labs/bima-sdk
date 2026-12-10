@@ -1,6 +1,6 @@
 # Example: reference wallet UI (React + wagmi, Monad testnet)
 
-A minimal wallet screen built on `@bima/vaults-sdk-react`: the vault list with the four filters
+A minimal wallet screen built on `@bima-labs/vaults-sdk-react`: the vault list with the four filters
 and "only mine", a vault panel with deadlines and the user's position, and deposit / claim /
 repay / redeem flows that show the plan (steps + warnings) before signing.
 

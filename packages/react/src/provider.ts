@@ -1,4 +1,4 @@
-import { BimaError, BimaErrorCode, type BimaVaultsClient } from "@bima/vaults-sdk";
+import { BimaError, BimaErrorCode, type BimaVaultsClient } from "@bima-labs/vaults-sdk";
 import { createContext, createElement, type ReactNode, useContext } from "react";
 
 const BimaVaultsContext = createContext<BimaVaultsClient | null>(null);

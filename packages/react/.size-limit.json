@@ -1,6 +1,6 @@
 [
   {
-    "name": "@bima/vaults-sdk-react (excluding peers)",
+    "name": "@bima-labs/vaults-sdk-react (excluding peers)",
     "path": "dist/index.js",
     "import": "*",
     "ignore": [
@@ -8,8 +8,8 @@
       "wagmi",
       "@tanstack/react-query",
       "viem",
-      "@bima/vaults-sdk",
-      "@bima/vaults-sdk/viem"
+      "@bima-labs/vaults-sdk",
+      "@bima-labs/vaults-sdk/viem"
     ],
     "limit": "8 kB",
     "gzip": true

@@ -13,7 +13,7 @@ export default defineConfig({
     "wagmi",
     "@tanstack/react-query",
     "viem",
-    "@bima/vaults-sdk",
-    "@bima/vaults-sdk/viem",
+    "@bima-labs/vaults-sdk",
+    "@bima-labs/vaults-sdk/viem",
   ],
 });

@@ -1,7 +1,7 @@
-# React (`@bima/vaults-sdk-react`)
+# React (`@bima-labs/vaults-sdk-react`)
 
 ```sh
-npm i @bima/vaults-sdk @bima/vaults-sdk-react viem wagmi @tanstack/react-query
+npm i @bima-labs/vaults-sdk @bima-labs/vaults-sdk-react viem wagmi @tanstack/react-query
 ```
 
 ```tsx

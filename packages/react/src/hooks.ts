@@ -18,12 +18,12 @@ import {
   type TxAction,
   type TxPlan,
   type VaultSummary,
-} from "@bima/vaults-sdk";
+} from "@bima-labs/vaults-sdk";
 import {
   executePlan,
   type ExecutePlanOptions,
   type ExecutePlanResult,
-} from "@bima/vaults-sdk/viem";
+} from "@bima-labs/vaults-sdk/viem";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import type { Address, Hash } from "viem";
@@ -112,7 +112,7 @@ export interface BimaExecuteState {
 }
 
 /**
- * Executes plans with wagmi's wallet client (`@bima/vaults-sdk/viem`), tracking progress and
+ * Executes plans with wagmi's wallet client (`@bima-labs/vaults-sdk/viem`), tracking progress and
  * invalidating every vault query of this environment once execution settles (on success, and
  * also after a failure part-way through, since earlier steps may already have changed state).
  */

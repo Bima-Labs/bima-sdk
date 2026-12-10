@@ -35,7 +35,7 @@ importers:
 
   examples/node-list-and-plan:
     devDependencies:
-      '@bima/vaults-sdk':
+      '@bima-labs/vaults-sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
       tsx:
@@ -50,10 +50,10 @@ importers:
 
   examples/react-wagmi-wallet:
     devDependencies:
-      '@bima/vaults-sdk':
+      '@bima-labs/vaults-sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
-      '@bima/vaults-sdk-react':
+      '@bima-labs/vaults-sdk-react':
         specifier: workspace:*
         version: link:../../packages/react
       '@tanstack/react-query':
@@ -92,7 +92,7 @@ importers:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
         version: 0.18.5
-      '@bima/vaults-sdk':
+      '@bima-labs/vaults-sdk':
         specifier: workspace:*
         version: link:../sdk
       '@size-limit/preset-small-lib':

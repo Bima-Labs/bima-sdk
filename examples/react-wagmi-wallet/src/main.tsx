@@ -1,4 +1,4 @@
-import { BimaVaultsProvider } from "@bima/vaults-sdk-react";
+import { BimaVaultsProvider } from "@bima-labs/vaults-sdk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

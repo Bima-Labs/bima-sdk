@@ -10,8 +10,13 @@ import {
   type TxPlan,
   type VaultFilter,
   type VaultSummary,
-} from "@bima/vaults-sdk";
-import { useBimaExecute, useBimaPlan, useBimaVault, useBimaVaults } from "@bima/vaults-sdk-react";
+} from "@bima-labs/vaults-sdk";
+import {
+  useBimaExecute,
+  useBimaPlan,
+  useBimaVault,
+  useBimaVaults,
+} from "@bima-labs/vaults-sdk-react";
 import { useState } from "react";
 import type { Address } from "viem";
 import { useAccount, useConnect, useDisconnect } from "wagmi";

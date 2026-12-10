@@ -20,7 +20,7 @@ see.
 | `error`                      | The normalized `BimaError`                                                                             |
 
 ```ts
-import { getErrorInfo } from "@bima/vaults-sdk";
+import { getErrorInfo } from "@bima-labs/vaults-sdk";
 
 try {
   const plan = await bima.tx.deposit({ vaultId, account, amount });
@@ -47,7 +47,7 @@ Override any code with an object or a function. A function receives the `BimaErr
 `details`, with `symbol` and `decimals`) and the defaults:
 
 ```ts
-import { formatAmount, getErrorInfo } from "@bima/vaults-sdk";
+import { formatAmount, getErrorInfo } from "@bima-labs/vaults-sdk";
 
 const messages = {
   DEPOSIT_CLOSED: { title: "Dépôts fermés", message: "Ce coffre n'accepte plus de dépôts." },

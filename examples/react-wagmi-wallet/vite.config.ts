@@ -9,9 +9,9 @@ export default defineConfig({
   resolve: {
     // Use the workspace sources directly so the example runs without building the packages.
     alias: {
-      "@bima/vaults-sdk/viem": src("../../packages/sdk/src/viem/index.ts"),
-      "@bima/vaults-sdk-react": src("../../packages/react/src/index.ts"),
-      "@bima/vaults-sdk": src("../../packages/sdk/src/index.ts"),
+      "@bima-labs/vaults-sdk/viem": src("../../packages/sdk/src/viem/index.ts"),
+      "@bima-labs/vaults-sdk-react": src("../../packages/react/src/index.ts"),
+      "@bima-labs/vaults-sdk": src("../../packages/sdk/src/index.ts"),
     },
   },
   server: {

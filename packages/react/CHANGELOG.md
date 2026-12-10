@@ -1,4 +1,4 @@
-# @bima/vaults-sdk-react
+# @bima-labs/vaults-sdk-react
 
 ## 0.1.0
 
@@ -43,4 +43,4 @@
 - Updated dependencies [82954b0]
 - Updated dependencies [52c778f]
 - Updated dependencies [300cfeb]
-  - @bima/vaults-sdk@0.1.0
+  - @bima-labs/vaults-sdk@0.1.0

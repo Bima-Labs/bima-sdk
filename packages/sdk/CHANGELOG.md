@@ -1,4 +1,4 @@
-# @bima/vaults-sdk
+# @bima-labs/vaults-sdk
 
 ## 0.1.0
 

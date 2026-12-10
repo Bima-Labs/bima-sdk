@@ -1,5 +1,5 @@
 /**
- * `@bima/vaults-sdk-react`: React hooks for `@bima/vaults-sdk`, built on TanStack Query and wagmi.
+ * `@bima-labs/vaults-sdk-react`: React hooks for `@bima-labs/vaults-sdk`, built on TanStack Query and wagmi.
  * No UI components: see `examples/react-wagmi-wallet` for a reference UI.
  *
  * @packageDocumentation

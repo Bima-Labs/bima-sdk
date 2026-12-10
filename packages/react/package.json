@@ -1,7 +1,7 @@
 {
-  "name": "@bima/vaults-sdk-react",
+  "name": "@bima-labs/vaults-sdk-react",
   "version": "0.1.0",
-  "description": "React hooks (TanStack Query + wagmi) for @bima/vaults-sdk.",
+  "description": "React hooks (TanStack Query + wagmi) for @bima-labs/vaults-sdk.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -47,7 +47,7 @@
     "size": "size-limit"
   },
   "peerDependencies": {
-    "@bima/vaults-sdk": "workspace:^",
+    "@bima-labs/vaults-sdk": "workspace:^",
     "@tanstack/react-query": "^5.0.0",
     "react": ">=18",
     "viem": "^2.31.0",
@@ -59,7 +59,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@bima/vaults-sdk": "workspace:*",
+    "@bima-labs/vaults-sdk": "workspace:*",
     "@size-limit/preset-small-lib": "^11.2.0",
     "@tanstack/react-query": "^5.108.6",
     "@testing-library/dom": "^10.4.2",

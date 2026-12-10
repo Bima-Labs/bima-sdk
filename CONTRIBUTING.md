@@ -43,8 +43,8 @@ Add a changeset (`pnpm changeset`) for any user-facing change.
 ## Versioning
 
 - Semver. `0.1.0` → `1.0.0-rc.x` (pilot wallet) → `1.0.0`.
-- Public API: everything exported from `@bima/vaults-sdk`, `@bima/vaults-sdk/viem` and
-  `@bima/vaults-sdk-react`, plus error `code`s. Additive optional fields are minor changes.
+- Public API: everything exported from `@bima-labs/vaults-sdk`, `@bima-labs/vaults-sdk/viem` and
+  `@bima-labs/vaults-sdk-react`, plus error `code`s. Additive optional fields are minor changes.
 - Removals and renames ship with deprecation warnings for at least one minor release first.
 - Supported: the latest minor of the current major; Node ≥ 18; viem ^2; React ≥ 18; wagmi ^2;
   TanStack Query ^5.
@@ -53,5 +53,5 @@ Add a changeset (`pnpm changeset`) for any user-facing change.
 
 Releases are published from CI only (`.github/workflows/release.yml`): changesets opens a version
 PR; merging it publishes to npm with provenance. Prerequisites to confirm before the first
-publish: ownership of the `@bima` npm scope, the GitHub repository and its npm token
+publish: ownership of the `@bima-labs` npm scope, the GitHub repository and its npm token
 (or OIDC trusted publishing), and the `npm` environment protection rules.

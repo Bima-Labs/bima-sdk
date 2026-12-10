@@ -1,9 +1,9 @@
-# @bima/vaults-sdk-react
+# @bima-labs/vaults-sdk-react
 
-React hooks for [`@bima/vaults-sdk`](../sdk), built on TanStack Query and wagmi.
+React hooks for [`@bima-labs/vaults-sdk`](../sdk), built on TanStack Query and wagmi.
 
 ```sh
-npm i @bima/vaults-sdk @bima/vaults-sdk-react viem wagmi @tanstack/react-query
+npm i @bima-labs/vaults-sdk @bima-labs/vaults-sdk-react viem wagmi @tanstack/react-query
 ```
 
 ```tsx

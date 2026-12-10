@@ -3,7 +3,7 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "fixed": [],
-  "linked": [["@bima/vaults-sdk", "@bima/vaults-sdk-react"]],
+  "linked": [["@bima-labs/vaults-sdk", "@bima-labs/vaults-sdk-react"]],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",

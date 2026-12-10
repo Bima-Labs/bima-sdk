@@ -33,7 +33,7 @@ import { assertAddress, mapLimit, throwIfAborted } from "./util/index.js";
  * Internal hooks for the `/viem` executor and React package. Not part of the public API.
  * @internal
  */
-export const INTERNAL = Symbol.for("@bima/vaults-sdk/internal");
+export const INTERNAL = Symbol.for("@bima-labs/vaults-sdk/internal");
 
 /** @internal */
 export interface ClientInternals {
