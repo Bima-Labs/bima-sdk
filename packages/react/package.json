@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "React hooks (TanStack Query + wagmi) for @bima/vaults-sdk.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bima-Labs/bima-sdk.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/Bima-Labs/bima-sdk/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/Bima-Labs/bima-sdk/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "engines": {

@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Wallet-agnostic SDK for integrating Bima Credit vaults: discovery, live status, and unsigned transaction plans.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bima-Labs/bima-sdk.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/Bima-Labs/bima-sdk/tree/main/packages/sdk#readme",
+  "bugs": {
+    "url": "https://github.com/Bima-Labs/bima-sdk/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "engines": {
