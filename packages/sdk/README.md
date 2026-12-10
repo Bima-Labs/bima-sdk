@@ -110,6 +110,30 @@ when the RPC can't simulate the whole plan — never `success` unless every step
 `tx.validate(plan)` re-decodes calldata and re-checks every target, spender and receiver
 against the verified registry and throws `PLAN_TAMPERED` / `PLAN_EXPIRED`.
 
+## Quotes
+
+`client.quote.*` returns the expected amounts of an action, read on-chain at one block, for
+showing "you receive…" while the user types. Quotes **don't check whether the action is
+allowed** (status, minimums, balances): the plan builders do that. They throw only for bad
+input, unknown vaults and transport errors.
+
+| Quote                                          | `amounts`                                                                                                      | Account                                |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `quote.deposit({ vaultId, amount, account? })` | `collateralIn`, `sharesOut` (`previewDeposit`)                                                                 | Optional                               |
+| `quote.claim({ vaultId, account })`            | `loanOut` (`escrow.pending`), `sharesLocked`                                                                   | Required                               |
+| `quote.repay({ vaultId, account, amount? })`   | `repayIn`, `sharesReturned`                                                                                    | Required                               |
+| `quote.redeem({ vaultId, account?, shares? })` | `sharesIn`, `collateralOut` (`convertToAssets`), plus `repayIn` / `sharesReturned` when a loan is repaid first | Required for `shares: "max"` (default) |
+
+Each quote also has `tokens` (for formatting) and `asOf` (block). React: `useBimaQuote`.
+
+## Errors
+
+Everything the SDK throws is a `BimaError` with a stable `code`, plus `category` and
+`retryable`. `getErrorInfo(err)` turns any error into end-user `title` / `message` / `action`,
+with `silent` set for user cancellations and aborts. You can override the wording per code,
+e.g. for translations. See the [error codes](../../docs/errors.md) and
+[Handling errors in your UI](../../docs/guides/error-handling.md).
+
 ## Configuration
 
 ```ts
@@ -132,6 +156,7 @@ production. Mixing environments (e.g. a testnet chain on a mainnet client) throw
 ## More
 
 - Guides: [headless](../../docs/guides/headless.md) · [viem executor](../../docs/guides/viem.md) ·
-  [React](../../docs/guides/react.md) · [CORS for web-page wallets](../../docs/guides/cors.md)
+  [React](../../docs/guides/react.md) · [Handling errors](../../docs/guides/error-handling.md) ·
+  [CORS for web-page wallets](../../docs/guides/cors.md)
 - [Error codes](../../docs/errors.md) · [Partner checklist](../../docs/partner-checklist.md) ·
   [Security](../../SECURITY.md)

@@ -5,6 +5,7 @@ import { CHAINS, type ChainId, type Environment, isChainId } from "../config/cha
 import { DETAIL_CACHE_TTL_MS, DETAIL_CONCURRENCY } from "../config/defaults.js";
 import { BimaError, isBimaError } from "../errors/BimaError.js";
 import { BimaErrorCode } from "../errors/codes.js";
+import { abortError } from "../errors/decode.js";
 import { safeHook, type Hooks } from "../observability/hooks.js";
 import type { Logger } from "../observability/logger.js";
 import type { ChainClients } from "../rpc/clients.js";
@@ -75,7 +76,7 @@ export class Registry {
       const state = await raceAbort(this.discover(), signal);
       return this.toSnapshot(state, false);
     } catch (e) {
-      if (signal?.aborted) throw e;
+      if (signal?.aborted) throw isBimaError(e, BimaErrorCode.ABORTED) ? e : abortError(signal);
       const err = isBimaError(e)
         ? e
         : new BimaError(BimaErrorCode.ACCOUNTABLE_UNAVAILABLE, "Vault discovery failed", {
@@ -243,9 +244,9 @@ export class Registry {
 
 function raceAbort<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return p;
-  if (signal.aborted) return Promise.reject(signal.reason);
+  if (signal.aborted) return Promise.reject(abortError(signal));
   return new Promise<T>((resolve, reject) => {
-    const onAbort = () => reject(signal.reason);
+    const onAbort = () => reject(abortError(signal));
     signal.addEventListener("abort", onAbort, { once: true });
     p.then(
       (v) => {

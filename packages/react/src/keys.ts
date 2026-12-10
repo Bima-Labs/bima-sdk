@@ -44,4 +44,21 @@ export const bimaKeys = {
       input.amount ?? input.shares ?? null,
     ] as const;
   },
+  quote: (
+    env: Environment,
+    action: TxAction,
+    input: { vaultId: string; account?: string; amount?: string; shares?: string },
+  ) => {
+    const chainId = Number(input.vaultId.split(":")[0]);
+    return [
+      "bima-vaults",
+      env,
+      "quote",
+      chainId,
+      input.vaultId.toLowerCase(),
+      lc(input.account) ?? null,
+      action,
+      input.amount ?? input.shares ?? null,
+    ] as const;
+  },
 };

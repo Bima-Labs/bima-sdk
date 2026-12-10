@@ -26,7 +26,8 @@ const plan = await bima.tx.deposit({ vaultId: vaults[0].id, account, amount: "0.
 
 - [SDK README and quick start](packages/sdk/README.md)
 - Guides: [headless](docs/guides/headless.md) · [viem executor](docs/guides/viem.md) ·
-  [React](docs/guides/react.md) · [CORS for web-page wallets](docs/guides/cors.md)
+  [React](docs/guides/react.md) · [Handling errors](docs/guides/error-handling.md) ·
+  [CORS for web-page wallets](docs/guides/cors.md)
 - [Error codes](docs/errors.md) · [Partner checklist](docs/partner-checklist.md) ·
   [Security](SECURITY.md) · [Contributing, testing and releases](CONTRIBUTING.md)
 - API reference: `pnpm docs:api` (typedoc → `docs/api/`)

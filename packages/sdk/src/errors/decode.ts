@@ -68,18 +68,105 @@ export function decodeRevertData(data: Hex): RevertDetails {
   }
 }
 
+/** True for a cancelled request: an `AbortError` (or an already-mapped `ABORTED`). */
+export function isAbort(err: unknown): boolean {
+  for (const e of chain(err)) {
+    if (e instanceof BimaError) return e.code === BimaErrorCode.ABORTED;
+    if (e.name === "AbortError") return true;
+  }
+  return false;
+}
+
+/** The error the SDK throws when the caller's `AbortSignal` fires. */
+export function abortError(signal?: AbortSignal): BimaError {
+  return new BimaError(BimaErrorCode.ABORTED, "The request was aborted", {
+    ...(signal?.reason !== undefined ? { cause: signal.reason } : {}),
+  });
+}
+
+/** Maps EIP-1193 provider errors that aren't rejections (4100, 4900, 4901). */
+function walletCode(err: unknown): BimaErrorCode | undefined {
+  for (const e of chain(err)) {
+    const n = typeof e.name === "string" ? e.name : "";
+    if (e.code === 4100 || n === "UnauthorizedProviderError") {
+      return BimaErrorCode.WALLET_NOT_CONNECTED;
+    }
+    if (
+      e.code === 4900 ||
+      e.code === 4901 ||
+      n === "ProviderDisconnectedError" ||
+      n === "ChainDisconnectedError"
+    ) {
+      return BimaErrorCode.WALLET_DISCONNECTED;
+    }
+  }
+  return undefined;
+}
+
+const INSUFFICIENT_FUNDS =
+  /insufficient funds|exceeds transaction sender account balance|outoffunds/i;
+
+/** True when the account can't pay for gas (viem `InsufficientFundsError` or the node's message). */
+function isInsufficientFunds(err: unknown): boolean {
+  for (const e of chain(err)) {
+    if (e.name === "InsufficientFundsError") return true;
+    for (const m of [e.shortMessage, e.details, e.message]) {
+      if (typeof m === "string" && INSUFFICIENT_FUNDS.test(m)) return true;
+    }
+  }
+  return false;
+}
+
+function isConfirmationTimeout(err: unknown): boolean {
+  for (const e of chain(err)) {
+    if (
+      e.name === "WaitForTransactionReceiptTimeoutError" ||
+      e.name === "WaitForCallsStatusTimeoutError"
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Maps any thrown value (viem error, RPC error, wallet error) to a {@link BimaError}.
  * Existing BimaErrors pass through unchanged.
  */
 export function toBimaError(err: unknown, context = "RPC request failed"): BimaError {
   if (err instanceof BimaError) return err;
+  if (isAbort(err)) {
+    return new BimaError(BimaErrorCode.ABORTED, "The request was aborted", { cause: err });
+  }
   if (isUserRejection(err)) {
     return new BimaError(BimaErrorCode.USER_REJECTED, "The user rejected the request", {
       cause: err,
     });
   }
+  const wallet = walletCode(err);
+  if (wallet === BimaErrorCode.WALLET_NOT_CONNECTED) {
+    return new BimaError(wallet, "The wallet has not authorized this account or method", {
+      cause: err,
+    });
+  }
+  if (wallet === BimaErrorCode.WALLET_DISCONNECTED) {
+    return new BimaError(wallet, "The wallet is disconnected", { cause: err });
+  }
+  if (isConfirmationTimeout(err)) {
+    return new BimaError(
+      BimaErrorCode.CONFIRMATION_TIMEOUT,
+      "Timed out waiting for the transaction to be confirmed",
+      { cause: err },
+    );
+  }
   const data = findRevertData(err);
+  if (data === undefined && isInsufficientFunds(err)) {
+    return new BimaError(
+      BimaErrorCode.INSUFFICIENT_GAS_FUNDS,
+      "Not enough native token to pay for gas",
+      { cause: err },
+    );
+  }
   if (data !== undefined || isRevert(err)) {
     const details = data ? decodeRevertData(data) : { selector: "0x" as Hex };
     const label = details.errorName ?? `selector ${details.selector}`;

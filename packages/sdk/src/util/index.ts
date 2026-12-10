@@ -1,6 +1,7 @@
 import { type Address, getAddress, isAddress, zeroAddress } from "viem";
 import { BimaError } from "../errors/BimaError.js";
 import { BimaErrorCode } from "../errors/codes.js";
+import { abortError } from "../errors/decode.js";
 
 /** Validates and checksums a caller-supplied address. Throws `INVALID_ADDRESS`. */
 export function assertAddress(value: unknown, label = "address"): Address {
@@ -40,19 +41,20 @@ export async function mapLimit<T, R>(
 
 export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (signal?.aborted) return reject(signal.reason);
+    if (signal?.aborted) return reject(abortError(signal));
     const t = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);
       resolve();
     }, ms);
     const onAbort = () => {
       clearTimeout(t);
-      reject(signal?.reason);
+      reject(abortError(signal));
     };
     signal?.addEventListener("abort", onAbort, { once: true });
   });
 }
 
+/** Throws `ABORTED` when `signal` has fired. */
 export function throwIfAborted(signal?: AbortSignal): void {
-  if (signal?.aborted) throw signal.reason ?? new DOMException("Aborted", "AbortError");
+  if (signal?.aborted) throw abortError(signal);
 }

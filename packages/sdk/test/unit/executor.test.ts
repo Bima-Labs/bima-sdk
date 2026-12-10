@@ -4,6 +4,7 @@ import {
   custom,
   decodeFunctionData,
   encodeAbiParameters,
+  encodeErrorResult,
   encodeEventTopics,
   type Hex,
   keccak256,
@@ -32,6 +33,10 @@ function wallet(
     chainId?: number;
     atomic?: boolean;
     reject?: boolean;
+    /** Reject only the n-th eth_sendTransaction (0-based). */
+    rejectAt?: number;
+    /** Never produce a receipt (confirmation timeout). */
+    noReceipt?: boolean;
     revertReceipt?: boolean;
     switchFails?: boolean;
   } = {},
@@ -156,7 +161,9 @@ function wallet(
     const hash = keccak256(toHex(`${sent.length}:${to}:${data}`));
     const logs = apply(to, data);
     w.chain.blockNumber += 1n;
-    receipts.set(hash, receiptFor(hash, logs, opts.revertReceipt ? "0x0" : "0x1"));
+    if (!opts.noReceipt) {
+      receipts.set(hash, receiptFor(hash, logs, opts.revertReceipt ? "0x0" : "0x1"));
+    }
     sent.push({ to, data, hash });
     return hash;
   };
@@ -177,7 +184,7 @@ function wallet(
         return null;
       }
       case "eth_sendTransaction": {
-        if (opts.reject)
+        if (opts.reject || opts.rejectAt === sent.length)
           throw Object.assign(new Error("User rejected the request."), { code: 4001 });
         const tx = p[0] as { to: Address; data: Hex };
         return send(tx.to, tx.data);
@@ -349,7 +356,7 @@ describe("executePlan: guards", () => {
     const { walletClient } = wallet(w, { account: A.other });
     const plan = await w.client.tx.deposit({ vaultId: w.vaultId, account: A.user, amount: "1" });
     await expect(executePlan({ client: w.client, walletClient, plan })).rejects.toMatchObject({
-      code: "INVALID_ADDRESS",
+      code: "WALLET_ACCOUNT_MISMATCH",
     });
   });
 
@@ -472,5 +479,88 @@ describe("executePlan: EIP-5792 batches", () => {
         mode: "batch",
       }),
     ).rejects.toMatchObject({ code: "SIMULATION_FAILED" });
+  });
+});
+
+describe("executePlan: failures carry what already happened", () => {
+  it("a rejection on step 2 reports the confirmed step 1 hash", async () => {
+    const w = makeWorld();
+    const { walletClient, sent } = wallet(w, { rejectAt: 1 });
+    const plan = await w.client.tx.deposit({ vaultId: w.vaultId, account: A.user, amount: "1" });
+    const err = await executePlan({ client: w.client, walletClient, plan, confirmations: 0 }).catch(
+      (e: unknown) => e,
+    );
+    expect(err).toMatchObject({ code: "USER_REJECTED" });
+    expect((err as { details: { sentHashes: string[] } }).details.sentHashes).toEqual([
+      sent[0]!.hash,
+    ]);
+  });
+
+  it("CONFIRMATION_TIMEOUT carries the pending hash", async () => {
+    const w = makeWorld((s) => (s.collateralAllowance = E18));
+    const { walletClient, sent } = wallet(w, { noReceipt: true });
+    const plan = await w.client.tx.deposit({ vaultId: w.vaultId, account: A.user, amount: "1" });
+    const err = await executePlan({
+      client: w.client,
+      walletClient,
+      plan,
+      confirmations: 0,
+      receiptTimeoutMs: 50,
+    }).catch((e: unknown) => e);
+    expect(err).toMatchObject({
+      code: "CONFIRMATION_TIMEOUT",
+      details: { pendingHash: sent[0]!.hash, kind: "deposit" },
+    });
+  });
+
+  it("decodes why a mined transaction reverted by replaying it", async () => {
+    const w = makeWorld((s) => (s.collateralAllowance = E18));
+    const { walletClient } = wallet(w, { revertReceipt: true });
+    const plan = await w.client.tx.deposit({ vaultId: w.vaultId, account: A.user, amount: "1" });
+    w.chain.revert(
+      A.vault,
+      "deposit",
+      encodeErrorResult({ abi: vaultAbi, errorName: "InsufficientLiquidity" }),
+    );
+    const err = await executePlan({
+      client: w.client,
+      walletClient,
+      plan,
+      confirmations: 0,
+      force: true,
+    }).catch((e: unknown) => e);
+    expect(err).toMatchObject({
+      code: "REVERTED",
+      details: { errorName: "InsufficientLiquidity", kind: "deposit", step: 0 },
+    });
+  });
+
+  it("WALLET_NOT_CONNECTED when the wallet client has no account", async () => {
+    const w = makeWorld();
+    const plan = await w.client.tx.deposit({ vaultId: w.vaultId, account: A.user, amount: "1" });
+    const walletClient = createWalletClient({
+      chain: monadTestnet,
+      transport: custom({ request: async () => null }),
+    });
+    await expect(executePlan({ client: w.client, walletClient, plan })).rejects.toMatchObject({
+      code: "WALLET_NOT_CONNECTED",
+    });
+  });
+
+  it("a throwing onStep callback doesn't stop a half-executed plan", async () => {
+    const w = makeWorld();
+    const { walletClient, sent } = wallet(w);
+    const plan = await w.client.tx.deposit({ vaultId: w.vaultId, account: A.user, amount: "1" });
+    const res = await executePlan({
+      client: w.client,
+      walletClient,
+      plan,
+      confirmations: 0,
+      onStep: () => {
+        throw new Error("UI bug");
+      },
+    });
+    expect(sent).toHaveLength(2);
+    expect(res.result.sharesOut).toBe(E18);
   });
 });

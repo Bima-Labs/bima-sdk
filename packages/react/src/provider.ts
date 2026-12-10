@@ -1,4 +1,4 @@
-import type { BimaVaultsClient } from "@bima/vaults-sdk";
+import { BimaError, BimaErrorCode, type BimaVaultsClient } from "@bima/vaults-sdk";
 import { createContext, createElement, type ReactNode, useContext } from "react";
 
 const BimaVaultsContext = createContext<BimaVaultsClient | null>(null);
@@ -15,6 +15,11 @@ export function BimaVaultsProvider({ client, children }: BimaVaultsProviderProps
 
 export function useBimaClient(): BimaVaultsClient {
   const client = useContext(BimaVaultsContext);
-  if (!client) throw new Error("useBimaClient must be used inside <BimaVaultsProvider>");
+  if (!client) {
+    throw new BimaError(
+      BimaErrorCode.INVALID_CONFIG,
+      "useBimaClient must be used inside <BimaVaultsProvider>",
+    );
+  }
   return client;
 }

@@ -11,11 +11,17 @@ export type {
   AccountableValue,
   BimaVaultsClient,
   ClaimInput,
+  ClaimQuoteInput,
   DepositInput,
+  DepositQuoteInput,
   ListQuery,
   PlanWarning,
+  Quote,
+  QuoteAmounts,
   RedeemInput,
+  RedeemQuoteInput,
   RepayInput,
+  RepayQuoteInput,
   SimulationResult,
   TokenRef,
   TxAction,
@@ -51,17 +57,38 @@ export {
 export type { BimaVaultsConfig } from "./config/validation.js";
 
 export {
+  abortError,
   ALL_ERROR_CODES,
   BimaError,
   BimaErrorCode,
   decodeRevertData,
+  DEFAULT_ERROR_TEXT,
+  ERROR_CODE_META,
+  getErrorInfo,
+  isAbort,
   isBimaError,
+  isRetryable,
   isUserRejection,
+  REVERT_MESSAGES,
   toBimaError,
+  type ErrorCategory,
+  type ErrorCodeMeta,
+  type ErrorInfo,
+  type ErrorText,
+  type ErrorTextOverrides,
+  type GetErrorInfoOptions,
   type RevertDetails,
 } from "./errors/index.js";
 
-export { erc20Abi, escrowAbi, LoanState, strategyAbi, vaultAbi, allAbis } from "./abis/index.js";
+export {
+  allAbis,
+  erc20Abi,
+  escrowAbi,
+  LoanState,
+  standardErrorsAbi,
+  strategyAbi,
+  vaultAbi,
+} from "./abis/index.js";
 export { formatAmount, MAX_UINT256, parseAmount, type FormatAmountOptions } from "./units/index.js";
 export {
   consoleLogger,

@@ -12,12 +12,14 @@ const { hashes, result, mode } = await executePlan({
   confirmations: { 56: 3 }, // number or per chain; defaults 1/2/3/1/1 for 1/8453/56/143/10143
   onStep: (i, hash, receipt) => console.log(`tx ${i} confirmed`, hash),
   force: false, // send even if a per-step simulation reverts
+  receiptTimeoutMs: 180_000, // per transaction (600_000 for a batch); then CONFIRMATION_TIMEOUT
 });
 ```
 
 What it does:
 
-1. Checks the wallet account equals `plan.account` (`INVALID_ADDRESS` otherwise) and that the
+1. Checks the wallet has an account (`WALLET_NOT_CONNECTED`), that it equals `plan.account`
+   (`WALLET_ACCOUNT_MISMATCH`), and that the
    wallet is on `plan.chainId`, calling `switchChain` if not (`CHAIN_NOT_ENABLED` /
    `USER_REJECTED` if that fails).
 2. `client.tx.validate(plan)`.
@@ -32,7 +34,17 @@ What it does:
 5. Parses `result` from receipt events: `sharesOut`, `loanOut`, `sharesReturned`,
    `collateralOut`. `finalPlan` is the last (possibly rebuilt) plan.
 
-Wallet rejections throw `USER_REJECTED`. Reverted receipts throw `REVERTED`.
+Errors (see [Handling errors in your UI](error-handling.md)):
+
+- **Rejected by the wallet:** `USER_REJECTED`.
+- **Reverted receipt:** `REVERTED`. The step is replayed at its block to decode the reason.
+- **Not confirmed in time:** `CONFIRMATION_TIMEOUT` with `details.pendingHash`. The
+  transaction may still land: don't resend it.
+- **Cancelled or replaced in the wallet:** `TX_REPLACED`. A speed-up is followed transparently.
+- **Not enough native token for gas:** `INSUFFICIENT_GAS_FUNDS`.
+- **Part of the plan already landed:** when a failure comes after a transaction was confirmed,
+  the error's `details.sentHashes` lists the confirmed transactions.
+- **`onStep` throws:** the error is ignored, so a UI bug can't stop a half-executed plan.
 
 The executor never holds keys: every transaction is sent through the wallet client, which
 prompts the user or signs according to its own policy.

@@ -18,6 +18,9 @@ Before shipping Bima vaults in your wallet:
    transactions never depend on them.
 6. **Use your own RPCs in production.** `"public"` RPCs are rate-limited and log a warning.
    Configure fallbacks with arrays (`rpc: { 56: [primary, backup] }`).
+7. **Never resend on `CONFIRMATION_TIMEOUT`.** The transaction may still land; show
+   `details.pendingHash` and refresh later. After any executor error with `details.sentHashes`,
+   part of the plan already landed: refresh and rebuild rather than replaying it.
 
 Also recommended:
 
@@ -28,3 +31,7 @@ Also recommended:
   `tx.validate(plan)` before signing a plan that was stored or passed between processes.
 - Web-page wallets: route Accountable through your own pass-through ([CORS note](guides/cors.md)).
 - Subscribe to `hooks.onVaultRejected` and `hooks.onRegistryStale` in your monitoring.
+- Show errors with `getErrorInfo(err)` and hide `silent` ones (user cancellations, aborts);
+  offer "Try again" only when `retryable` ([guide](guides/error-handling.md)).
+- Use `client.quote.*` / `useBimaQuote` for "you receive…" while typing, and plan errors for
+  validation.

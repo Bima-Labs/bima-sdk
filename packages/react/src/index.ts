@@ -9,8 +9,10 @@ export { bimaKeys } from "./keys.js";
 export {
   useBimaExecute,
   useBimaPlan,
+  useBimaQuote,
   useBimaVault,
   useBimaVaults,
   type BimaExecuteState,
   type PlanInputs,
+  type QuoteInputs,
 } from "./hooks.js";

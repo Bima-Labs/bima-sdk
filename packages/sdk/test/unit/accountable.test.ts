@@ -177,7 +177,7 @@ describe("AccountableClient", () => {
       signal: ctrl.signal,
     });
     ctrl.abort(new DOMException("user abort", "AbortError"));
-    await expect(p).rejects.toMatchObject({ name: "AbortError" });
+    await expect(p).rejects.toMatchObject({ name: "BimaError", code: "ABORTED" });
     expect(f).toHaveBeenCalledTimes(1);
   });
 

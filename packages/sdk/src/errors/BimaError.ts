@@ -1,5 +1,6 @@
 import type { Hex } from "viem";
 import type { BimaErrorCode } from "./codes.js";
+import { ERROR_CODE_META, type ErrorCategory } from "./meta.js";
 
 /** Details attached to a decoded contract revert. */
 export interface RevertDetails {
@@ -25,6 +26,16 @@ export class BimaError extends Error {
     super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
     this.code = code;
     this.details = options.details;
+  }
+
+  /** Where the error comes from (`input`, `state`, `wallet`, `network`, `config`, `internal`). */
+  get category(): ErrorCategory {
+    return ERROR_CODE_META[this.code]?.category ?? "internal";
+  }
+
+  /** Repeating the same call unchanged may succeed (e.g. `RPC_ERROR`, `PLAN_EXPIRED`). */
+  get retryable(): boolean {
+    return ERROR_CODE_META[this.code]?.retryable ?? false;
   }
 
   toJSON(): { name: string; code: BimaErrorCode; message: string; details?: unknown } {

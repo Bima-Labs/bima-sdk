@@ -199,7 +199,8 @@ describe("registry: discovery + on-chain verification", () => {
     const ctrl = new AbortController();
     ctrl.abort(new DOMException("stop", "AbortError"));
     await expect(w.client.vaults.list({ signal: ctrl.signal })).rejects.toMatchObject({
-      name: "AbortError",
+      name: "BimaError",
+      code: "ABORTED",
     });
   });
 

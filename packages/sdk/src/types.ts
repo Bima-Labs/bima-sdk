@@ -177,6 +177,71 @@ export interface RedeemInput {
   shares?: string | "max";
 }
 
+/** Expected amounts for an action, read on-chain at one block. Display only. */
+export interface QuoteAmounts {
+  /** Collateral put in (deposit). */
+  collateralIn?: bigint;
+  /** Vault shares received: `vault.previewDeposit(amount)` (deposit). */
+  sharesOut?: bigint;
+  /** Loan tokens received: `escrow.pending(account)` (claim). */
+  loanOut?: bigint;
+  /** Wallet shares locked in the escrow by the claim (claim). */
+  sharesLocked?: bigint;
+  /** Loan tokens paid back (repay; redeem when the loan is outstanding and repay is open). */
+  repayIn?: bigint;
+  /** Locked shares released by the repayment (repay; redeem with a repayment). */
+  sharesReturned?: bigint;
+  /** Shares redeemed (redeem). */
+  sharesIn?: bigint;
+  /** Collateral received: `vault.convertToAssets(shares)` (redeem). */
+  collateralOut?: bigint;
+}
+
+/**
+ * A read-only estimate of what an action returns. Quotes never check whether the action is
+ * allowed (status, minimums, balances): build a plan with `tx.*` for that. They throw only for
+ * malformed input (`INVALID_AMOUNT`, `INVALID_ADDRESS`), lookups (`VAULT_NOT_FOUND`…) and
+ * transport errors.
+ */
+export interface Quote {
+  action: TxAction;
+  vaultId: VaultId;
+  chainId: ChainId;
+  account?: Address;
+  amounts: QuoteAmounts;
+  /** Tokens the amounts are denominated in, for formatting. */
+  tokens: { collateral: TokenRef; loanToken: TokenRef; shareDecimals: number };
+  asOf: { blockNumber: bigint; blockTimestamp: number };
+}
+
+export interface DepositQuoteInput {
+  vaultId: string;
+  /** Collateral amount as a decimal string. */
+  amount: string;
+  account?: Address;
+  signal?: AbortSignal;
+}
+export interface ClaimQuoteInput {
+  vaultId: string;
+  account: Address;
+  signal?: AbortSignal;
+}
+export interface RepayQuoteInput {
+  vaultId: string;
+  account: Address;
+  /** Loan-token amount as a decimal string, or `"max"` (default) for everything owed. */
+  amount?: string | "max";
+  signal?: AbortSignal;
+}
+export interface RedeemQuoteInput {
+  vaultId: string;
+  /** Required for `shares: "max"` and to include a repayment of an outstanding loan. */
+  account?: Address;
+  /** Shares as a decimal string, or `"max"` (default; needs `account`). */
+  shares?: string | "max";
+  signal?: AbortSignal;
+}
+
 export interface BimaVaultsClient {
   readonly environment: Environment;
   vaults: {
@@ -196,5 +261,12 @@ export interface BimaVaultsClient {
     simulate(plan: TxPlan): Promise<SimulationResult>;
     /** Re-decodes calldata and re-checks targets against the verified registry. Throws `PLAN_TAMPERED` / `PLAN_EXPIRED`. */
     validate(plan: TxPlan): void;
+  };
+  /** Read-only estimates of what each action returns (no pass/fail checks). */
+  quote: {
+    deposit(i: DepositQuoteInput): Promise<Quote>;
+    claim(i: ClaimQuoteInput): Promise<Quote>;
+    repay(i: RepayQuoteInput): Promise<Quote>;
+    redeem(i: RedeemQuoteInput): Promise<Quote>;
   };
 }

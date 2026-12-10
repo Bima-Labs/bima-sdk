@@ -103,21 +103,21 @@ export function buildDepositPlan(
     fail(
       BimaErrorCode.BELOW_MIN_DEPOSIT,
       `Minimum deposit is ${fmt(snap.loan.minDeposit, c.decimals)} ${c.symbol}`,
-      { minDeposit: snap.loan.minDeposit, amount },
+      { minDeposit: snap.loan.minDeposit, amount, symbol: c.symbol, decimals: c.decimals },
     );
   }
   if (amount > snap.plan.maxDeposit) {
     fail(
       BimaErrorCode.ABOVE_MAX_DEPOSIT,
       `Maximum deposit right now is ${fmt(snap.plan.maxDeposit, c.decimals)} ${c.symbol}`,
-      { maxDeposit: snap.plan.maxDeposit, amount },
+      { maxDeposit: snap.plan.maxDeposit, amount, symbol: c.symbol, decimals: c.decimals },
     );
   }
   if (amount > snap.user.collateralBalance) {
     fail(
       BimaErrorCode.INSUFFICIENT_BALANCE,
       `Insufficient ${c.symbol} balance (${fmt(snap.user.collateralBalance, c.decimals)})`,
-      { balance: snap.user.collateralBalance, amount },
+      { balance: snap.user.collateralBalance, amount, symbol: c.symbol, decimals: c.decimals },
     );
   }
   const list = new StepList(vault, account);
@@ -207,14 +207,14 @@ function addRepaySteps(
     fail(
       BimaErrorCode.ABOVE_OUTSTANDING,
       `Amount exceeds the outstanding ${fmt(owed, lt.decimals)} ${lt.symbol}`,
-      { owed, amount },
+      { owed, amount, symbol: lt.symbol, decimals: lt.decimals },
     );
   }
   if (amount > snap.plan.loanTokenBalance) {
     fail(
       BimaErrorCode.INSUFFICIENT_BALANCE,
       `Insufficient ${lt.symbol} balance (${fmt(snap.plan.loanTokenBalance, lt.decimals)}) to repay ${fmt(amount, lt.decimals)}`,
-      { balance: snap.plan.loanTokenBalance, amount },
+      { balance: snap.plan.loanTokenBalance, amount, symbol: lt.symbol, decimals: lt.decimals },
     );
   }
   const human = `${fmt(amount, lt.decimals)} ${lt.symbol}`;
@@ -333,7 +333,7 @@ export function planRedeem(
       fail(
         BimaErrorCode.INSUFFICIENT_BALANCE,
         `Only ${fmt(sharesAvailable, vault.shareDecimals)} shares are available to redeem`,
-        { sharesAvailable, shares: n },
+        { sharesAvailable, shares: n, decimals: vault.shareDecimals },
       );
     }
   }
@@ -342,7 +342,7 @@ export function planRedeem(
     fail(
       BimaErrorCode.BELOW_MIN_REDEEM,
       `Minimum redeem is ${fmt(min, vault.shareDecimals)} shares`,
-      { minRedeem: min, shares: n },
+      { minRedeem: min, shares: n, decimals: vault.shareDecimals },
     );
   }
   const remainder = sharesAvailable - n;
@@ -350,7 +350,7 @@ export function planRedeem(
     fail(
       BimaErrorCode.INVALID_REMAINDER,
       `The remaining ${fmt(remainder, vault.shareDecimals)} shares would be below the minimum redeem; redeem everything or leave at least ${fmt(snap.loan.minRedeem, vault.shareDecimals)}`,
-      { remainder, minRedeem: snap.loan.minRedeem },
+      { remainder, minRedeem: snap.loan.minRedeem, decimals: vault.shareDecimals },
     );
   }
 

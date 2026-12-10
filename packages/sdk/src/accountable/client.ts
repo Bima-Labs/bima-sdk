@@ -3,6 +3,7 @@ import type { ZodMiniType } from "zod/mini";
 import type { ChainId } from "../config/chains.js";
 import { BimaError } from "../errors/BimaError.js";
 import { BimaErrorCode } from "../errors/codes.js";
+import { abortError } from "../errors/decode.js";
 import { safeHook, type Hooks } from "../observability/hooks.js";
 import type { Logger } from "../observability/logger.js";
 import { sleep } from "../util/index.js";
@@ -129,16 +130,16 @@ export class AccountableClient {
     return r.data;
   }
 
-  /** GET with timeout + one retry. Throws BimaError (or the caller's abort reason). */
+  /** GET with timeout + one retry. Throws BimaError (`ABORTED` when the caller aborts). */
   async getJson(path: string, o: RequestOptions = {}): Promise<unknown> {
     const url = `${this.baseUrl}${path}`;
     let lastErr: unknown;
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (o.signal?.aborted) throw o.signal.reason;
+      if (o.signal?.aborted) throw abortError(o.signal);
       try {
         return await this.once(url, o.signal);
       } catch (err) {
-        if (o.signal?.aborted) throw o.signal.reason;
+        if (o.signal?.aborted) throw abortError(o.signal);
         if (err instanceof BimaError) throw err; // bad JSON etc. — not retryable
         lastErr = err;
         if (attempt === 0 && isRetryable(err)) {

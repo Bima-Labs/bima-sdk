@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { BimaError } from "@bima/vaults-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { A, E18, makeWorld } from "../../sdk/test/helpers/world.js";
 import {
@@ -9,6 +10,7 @@ import {
   useBimaClient,
   useBimaExecute,
   useBimaPlan,
+  useBimaQuote,
   useBimaVault,
   useBimaVaults,
 } from "../src/index.js";
@@ -66,6 +68,11 @@ describe("hooks", () => {
   it("useBimaClient throws outside the provider", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => {}); // React logs the throw
     expect(() => renderHook(() => useBimaClient())).toThrow(/BimaVaultsProvider/);
+    try {
+      renderHook(() => useBimaClient());
+    } catch (e) {
+      expect(e).toMatchObject({ name: "BimaError", code: "INVALID_CONFIG" });
+    }
     err.mockRestore();
   });
 
@@ -134,13 +141,14 @@ describe("hooks", () => {
   it("useBimaExecute reports errors and needs a wallet", async () => {
     const { w, wrapper } = setup();
     const plan = await w.client.tx.deposit({ vaultId: w.vaultId, account: A.user, amount: "1" });
-    execMock.mockRejectedValue(Object.assign(new Error("nope"), { code: "USER_REJECTED" }));
+    execMock.mockRejectedValue(new BimaError("USER_REJECTED", "nope"));
     const { result } = renderHook(() => useBimaExecute(), { wrapper });
     await act(async () => {
       await result.current.execute(plan).catch(() => {});
     });
     await waitFor(() => expect(result.current.status).toBe("error"));
     expect((result.current.error as { code?: string }).code).toBe("USER_REJECTED");
+    expect(result.current.errorInfo).toMatchObject({ code: "USER_REJECTED", silent: true });
 
     execMock.mockClear();
     walletMock.mockReturnValue({ data: undefined });
@@ -151,10 +159,39 @@ describe("hooks", () => {
         await noWallet.result.current.execute(plan).catch((e) => (err = e));
       });
       await waitFor(() => expect(noWallet.result.current.status).toBe("error"));
-      expect((err as Error).message).toMatch(/No wallet connected/);
+      expect(err).toMatchObject({ code: "WALLET_NOT_CONNECTED" });
+      expect(noWallet.result.current.errorInfo?.title).toBe("Wallet not connected");
       expect(execMock).not.toHaveBeenCalled();
     } finally {
       walletMock.mockReturnValue({ data: { account: { address: A.user } } as unknown });
     }
+  });
+});
+
+describe("useBimaQuote", () => {
+  it("quotes once the debounced input settles, keeps the previous quote while reloading", async () => {
+    const { w, wrapper } = setup();
+    const { result, rerender } = renderHook(
+      ({ amount }: { amount?: string }) =>
+        useBimaQuote("deposit", amount ? { vaultId: w.vaultId, amount } : undefined, {
+          debounceMs: 20,
+        }),
+      { wrapper, initialProps: {} as { amount?: string } },
+    );
+    expect(result.current.fetchStatus).toBe("idle");
+    rerender({ amount: "1" });
+    await waitFor(() => expect(result.current.data?.amounts.sharesOut).toBe(E18));
+    rerender({ amount: "2" });
+    expect(result.current.data?.amounts.sharesOut).toBe(E18); // previous quote stays visible
+    await waitFor(() => expect(result.current.data?.amounts.sharesOut).toBe(2n * E18));
+  });
+
+  it("surfaces BimaErrors for bad input", async () => {
+    const { w, wrapper } = setup();
+    const { result } = renderHook(
+      () => useBimaQuote("deposit", { vaultId: w.vaultId, amount: "abc" }, { debounceMs: 0 }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.error?.code).toBe("INVALID_AMOUNT"));
   });
 });

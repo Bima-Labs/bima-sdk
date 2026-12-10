@@ -1,13 +1,20 @@
 import {
-  type BimaError,
+  BimaError,
+  BimaErrorCode,
   type ChainId,
   type ClaimInput,
+  type ClaimQuoteInput,
   type DepositInput,
+  type DepositQuoteInput,
+  type ErrorInfo,
+  getErrorInfo,
   getInternals,
   type ListQuery,
+  type Quote,
   type RedeemInput,
+  type RedeemQuoteInput,
   type RepayInput,
-  toBimaError,
+  type RepayQuoteInput,
   type TxAction,
   type TxPlan,
   type VaultSummary,
@@ -17,8 +24,8 @@ import {
   type ExecutePlanOptions,
   type ExecutePlanResult,
 } from "@bima/vaults-sdk/viem";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useState } from "react";
 import type { Address, Hash } from "viem";
 import { useWalletClient } from "wagmi";
 import { bimaKeys } from "./keys.js";
@@ -98,6 +105,8 @@ export interface BimaExecuteState {
   /** Transactions confirmed so far in the current execution. */
   step: number;
   error: BimaError | null;
+  /** `getErrorInfo(error)`: category, retryable, silent and end-user wording. */
+  errorInfo: ErrorInfo | null;
   hashes: Hash[];
   result: ExecutePlanResult["result"] | undefined;
 }
@@ -120,7 +129,9 @@ export function useBimaExecute(
 
   const mutation = useMutation<ExecutePlanResult, BimaError, TxPlan>({
     mutationFn: async (plan) => {
-      if (!walletClient) throw toBimaError(new Error("No wallet connected"), "Execution failed");
+      if (!walletClient) {
+        throw new BimaError(BimaErrorCode.WALLET_NOT_CONNECTED, "No wallet connected");
+      }
       setProgress({ step: 0, hashes: [] });
       return executePlan({
         client,
@@ -138,8 +149,67 @@ export function useBimaExecute(
     status: mutation.status,
     step: progress.step,
     error: mutation.error ?? null,
+    errorInfo: mutation.error ? getErrorInfo(mutation.error) : null,
     hashes: progress.hashes,
     result: mutation.data?.result,
   };
   return { execute, reset: mutation.reset, ...state };
+}
+
+export interface QuoteInputs {
+  deposit: Omit<DepositQuoteInput, "signal">;
+  claim: Omit<ClaimQuoteInput, "signal">;
+  repay: Omit<RepayQuoteInput, "signal">;
+  redeem: Omit<RedeemQuoteInput, "signal">;
+}
+
+function useDebounced<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    if (ms <= 0) {
+      setDebounced(value);
+      return;
+    }
+    const t = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return ms <= 0 ? value : debounced;
+}
+
+/**
+ * Read-only quote for `action` (expected amounts, no pass/fail checks); pass `undefined` to
+ * disable. Input changes are debounced (`debounceMs`, default 300) so typing doesn't fire a
+ * read per keystroke; the previous quote stays visible while the next one loads, and quotes
+ * refresh every 30 s.
+ */
+export function useBimaQuote<A extends TxAction>(
+  action: A,
+  input: QuoteInputs[A] | undefined,
+  options: { debounceMs?: number } = {},
+) {
+  const client = useBimaClient();
+  const keyInput = input as
+    { vaultId: string; account?: string; amount?: string; shares?: string } | undefined;
+  const key = keyInput ? bimaKeys.quote(client.environment, action, keyInput) : undefined;
+  // Debounce the (stable, serialized) key rather than the input object, whose identity may
+  // change on every render. Once the key settles, `input` is exactly what it describes.
+  const keyString = key ? JSON.stringify(key) : undefined;
+  const debouncedKey = useDebounced(keyString, options.debounceMs ?? 300);
+  const ready = !!input && keyString !== undefined && debouncedKey === keyString;
+  return useQuery<Quote, BimaError>({
+    queryKey: ready
+      ? key!
+      : (["bima-vaults", client.environment, "quote", "pending", action] as const),
+    queryFn: ({ signal }) =>
+      (client.quote[action] as (i: QuoteInputs[A] & { signal?: AbortSignal }) => Promise<Quote>)({
+        ...(input as QuoteInputs[A]),
+        signal,
+      }),
+    enabled: ready,
+    retry: (count, err) => err.retryable && count < 2,
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
 }

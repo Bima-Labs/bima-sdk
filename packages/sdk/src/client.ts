@@ -6,6 +6,7 @@ import { DETAIL_CONCURRENCY } from "./config/defaults.js";
 import { type BimaVaultsConfig, resolveConfig } from "./config/validation.js";
 import { BimaError } from "./errors/BimaError.js";
 import { BimaErrorCode } from "./errors/codes.js";
+import { toBimaError } from "./errors/decode.js";
 import { safeHook } from "./observability/hooks.js";
 import { consoleLogger } from "./observability/logger.js";
 import {
@@ -17,6 +18,7 @@ import {
 } from "./plans/builders.js";
 import { validatePlan } from "./plans/validate.js";
 import { hasPosition } from "./positions/index.js";
+import { createQuoter } from "./quote/index.js";
 import { Registry } from "./registry/registry.js";
 import type { VerifiedVault } from "./registry/verify.js";
 import { ChainClients } from "./rpc/clients.js";
@@ -170,8 +172,7 @@ export function createBimaVaults(cfg: BimaVaultsConfig): BimaVaultsClient {
             }
           });
         } catch (e) {
-          const err =
-            e instanceof BimaError ? e : new BimaError(BimaErrorCode.RPC_ERROR, String(e));
+          const err = toBimaError(e, `Reading chain ${chainId} failed`);
           logger.warn(`Chain ${chainId} (${CHAINS[chainId].name}) skipped: ${err.message}`);
           safeHook(hooks, "onError", err);
         }
@@ -206,9 +207,11 @@ export function createBimaVaults(cfg: BimaVaultsConfig): BimaVaultsClient {
     const { results } = await readSnapshots(clients, vault.chainId, [vault], {
       ...(account ? { account } : {}),
     });
+    throwIfAborted(q.signal);
     const r = results[0]!;
     if (!r.ok) throw r.error;
     const [summary] = await withUsd([{ snap: r.snapshot, stale }], account, q.signal);
+    throwIfAborted(q.signal);
     return summary!;
   }
 
@@ -322,6 +325,7 @@ export function createBimaVaults(cfg: BimaVaultsConfig): BimaVaultsClient {
       refresh: () => registry.refresh(),
     },
     tx,
+    quote: createQuoter({ registry, clients }),
   };
   Object.defineProperty(client, INTERNAL, { value: internals, enumerable: false });
   return client;
