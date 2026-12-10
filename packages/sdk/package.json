@@ -1,6 +1,6 @@
 {
   "name": "@bima/vaults-sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Wallet-agnostic SDK for integrating Bima Credit vaults: discovery, live status, and unsigned transaction plans.",
   "license": "MIT",
   "type": "module",
