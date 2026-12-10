@@ -40,3 +40,7 @@ const plan = await bima.tx.deposit({ vaultId: vaults[0].id, account, amount: "0.
 | ----------- | ------------------------------------------------------ |
 | `mainnet`   | Ethereum (1), Base (8453), BNB Chain (56), Monad (143) |
 | `testnet`   | Monad Testnet (10143)                                  |
+
+## License
+
+MIT © 2026 Bima Labs. See [LICENSE](LICENSE).

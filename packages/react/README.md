@@ -19,3 +19,7 @@ npm i @bima/vaults-sdk @bima/vaults-sdk-react viem wagmi @tanstack/react-query
 
 See the [React guide](../../docs/guides/react.md). No UI components are included; see
 `examples/react-wagmi-wallet` for a reference screen.
+
+## License
+
+MIT © 2026 Bima Labs. See [LICENSE](LICENSE).

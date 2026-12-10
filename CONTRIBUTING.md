@@ -53,5 +53,5 @@ Add a changeset (`pnpm changeset`) for any user-facing change.
 
 Releases are published from CI only (`.github/workflows/release.yml`): changesets opens a version
 PR; merging it publishes to npm with provenance. Prerequisites to confirm before the first
-publish: ownership of the `@bima` npm scope, the license, the GitHub repository and its npm token
+publish: ownership of the `@bima` npm scope, the GitHub repository and its npm token
 (or OIDC trusted publishing), and the `npm` environment protection rules.

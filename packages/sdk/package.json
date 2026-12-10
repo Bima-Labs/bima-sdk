@@ -2,7 +2,7 @@
   "name": "@bima/vaults-sdk",
   "version": "0.0.0",
   "description": "Wallet-agnostic SDK for integrating Bima Credit vaults: discovery, live status, and unsigned transaction plans.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -11,7 +11,8 @@
   "files": [
     "dist",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

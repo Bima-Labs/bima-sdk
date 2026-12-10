@@ -160,3 +160,7 @@ production. Mixing environments (e.g. a testnet chain on a mainnet client) throw
   [CORS for web-page wallets](../../docs/guides/cors.md)
 - [Error codes](../../docs/errors.md) · [Partner checklist](../../docs/partner-checklist.md) ·
   [Security](../../SECURITY.md)
+
+## License
+
+MIT © 2026 Bima Labs. See [LICENSE](LICENSE).

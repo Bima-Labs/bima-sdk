@@ -2,7 +2,7 @@
   "name": "@bima/vaults-sdk-react",
   "version": "0.0.0",
   "description": "React hooks (TanStack Query + wagmi) for @bima/vaults-sdk.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -11,7 +11,8 @@
   "files": [
     "dist",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
