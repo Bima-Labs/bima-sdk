@@ -6,6 +6,8 @@ React hooks for [`@bima-labs/vaults-sdk`](../sdk), built on TanStack Query and w
 npm i @bima-labs/vaults-sdk @bima-labs/vaults-sdk-react viem wagmi @tanstack/react-query
 ```
 
+Peers: React ≥ 18, wagmi 2 or 3, TanStack Query 5, viem 2.
+
 ```tsx
 <BimaVaultsProvider client={createBimaVaults({ environment: "mainnet", rpc })}>
   <App />

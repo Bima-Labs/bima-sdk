@@ -40,6 +40,22 @@ jobs:
             packages/*/package.json
           retention-days: 3
 
+  wagmi3:
+    name: React hooks on wagmi 3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The package develops against wagmi 2; the peer range also allows wagmi 3, so check it here.
+      - run: pnpm --filter @bima-labs/vaults-sdk-react add -D wagmi@^3
+      - run: pnpm --filter @bima-labs/vaults-sdk-react typecheck
+      - run: pnpm --filter @bima-labs/vaults-sdk-react test
+
   runtime:
     name: Runtime smoke (Node ${{ matrix.node }})
     needs: check

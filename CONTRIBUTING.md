@@ -46,7 +46,7 @@ Add a changeset (`pnpm changeset`) for any user-facing change.
 - Public API: everything exported from `@bima-labs/vaults-sdk`, `@bima-labs/vaults-sdk/viem` and
   `@bima-labs/vaults-sdk-react`, plus error `code`s. Additive optional fields are minor changes.
 - Removals and renames ship with deprecation warnings for at least one minor release first.
-- Supported: the latest minor of the current major; Node ≥ 18; viem ^2; React ≥ 18; wagmi ^2;
+- Supported: the latest minor of the current major; Node ≥ 18; viem ^2; React ≥ 18; wagmi ^2 or ^3;
   TanStack Query ^5.
 
 ## Releases
